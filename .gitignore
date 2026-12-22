@@ -1,0 +1,7 @@
+/build/
+/test-runtime/
+/.phpunit.cache/
+*.log
+.DS_Store
+/vendor/composer/
+/packages/*.zip
