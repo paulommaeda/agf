@@ -1,0 +1,11 @@
+{
+  "name": "agf-wordpress",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "test": "node tools/integration.mjs"
+  },
+  "devDependencies": { "@wp-playground/cli": "3.1.72" }
+}

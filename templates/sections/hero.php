@@ -1,0 +1,7 @@
+<?php defined('ABSPATH') || exit; ?>
+<section class="hero" id="agf-section-<?php echo (int) $section_id; ?>" aria-labelledby="agf-hero-title-<?php echo (int) $section_id; ?>">
+    <img class="hero-photo" src="<?php echo esc_url(\AGF\Settings::image((int) $s['image_id'], 'hero.webp')); ?>" alt="<?php echo esc_attr($s['title'] . ' ' . $s['accent']); ?>" width="1672" height="941" fetchpriority="high">
+    <div class="hero-shade"></div><div class="hero-grid"></div>
+    <div class="wrap hero-inner"><div class="hero-copy"><p class="eyebrow light"><span></span><?php echo esc_html($s['kicker']); ?></p><h1 id="agf-hero-title-<?php echo (int) $section_id; ?>"><?php echo \AGF\Frontend::lines($s['title']); ?><?php if ($s['accent']) : ?><br><em><?php echo esc_html($s['accent']); ?></em><?php endif; ?></h1><p class="hero-description"><?php echo \AGF\Frontend::lines($s['description']); ?></p><div class="hero-actions"><?php \AGF\Frontend::button($s); \AGF\Frontend::button($s, 'secondary', 'button ghost'); ?></div><?php if ($s['signature']) : ?><div class="hero-signature"><span class="signature-line"></span><?php echo esc_html($s['signature']); ?></div><?php endif; ?></div></div>
+    <div class="hero-bottom wrap"><?php foreach (array_slice($s['items'], 0, 3) as $item) : ?><span><?php echo \AGF\Frontend::icon($item['icon']); ?><?php echo esc_html($item['label']); ?></span><?php endforeach; ?><span class="hero-location"><?php echo esc_html(\AGF\Settings::get('location')); ?></span></div>
+</section>

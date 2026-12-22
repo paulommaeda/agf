@@ -1,0 +1,57 @@
+name: Validate and release AGF
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agf-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Check PHP and JavaScript
+        run: |
+          find . -name '*.php' -not -path './node_modules/*' -not -path './build/*' -print0 | xargs -0 -n1 php -l
+          node --check assets/js/storefront.js
+          node --check assets/js/admin.js
+      - run: python3 tools/build.py
+      - name: Integrate with WordPress and WooCommerce
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agf-packages
+          path: build/*
+  release:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: agf-packages
+          path: build
+      - name: Publish version once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('build/checksums.json'))['version'])")
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; increment the version for another release."
+          else
+            gh release create "$TAG" build/agf.zip build/agf-theme.zip build/checksums.json --target "$GITHUB_SHA" --title "AGF $VERSION" --notes-file CHANGELOG.md
+          fi

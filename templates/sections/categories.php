@@ -1,0 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
+<section class="section wrap categories-section" id="agf-section-<?php echo (int) $section_id; ?>"><div class="section-heading"><div><p class="eyebrow blue"><?php echo esc_html($s['kicker']); ?></p><h2><?php echo esc_html($s['title']); ?></h2></div><p><?php echo \AGF\Frontend::lines($s['description']); ?></p></div><div class="category-grid">
+    <?php foreach ($s['items'] as $item) : ?><a class="category-card" href="<?php echo esc_url(\AGF\Products::item_url($item)); ?>"><div class="category-icon"><?php if (!empty($item['image_id'])) : ?><img src="<?php echo esc_url(\AGF\Settings::image((int) $item['image_id'], '', 'thumbnail')); ?>" alt="" loading="lazy"><?php else : echo \AGF\Frontend::icon($item['icon']); endif; ?></div><span><?php echo esc_html($item['label']); ?></span><small><?php echo esc_html($item['description']); ?></small><span class="category-plus" aria-hidden="true">+</span></a><?php endforeach; ?>
+</div></section>
