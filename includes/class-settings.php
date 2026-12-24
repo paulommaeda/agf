@@ -59,6 +59,9 @@ final class Settings
                 'fields' => [
                     'shop_kicker' => ['Chamada do catálogo', 'text', 'Encontre seu próximo cuidado.'],
                     'shop_description' => ['Descrição do catálogo', 'textarea', 'Produtos selecionados para cada etapa do cuidado com seu carro.'],
+                    'category_kicker' => ['Chamada das páginas de categoria', 'text', 'CADA DETALHE MERECE O CUIDADO CERTO.'],
+                    'show_category_image' => ['Exibir imagem cadastrada na categoria', 'checkbox', 1],
+                    'show_subcategories' => ['Exibir navegação por subcategorias', 'checkbox', 1],
                     'price_caption' => ['Complemento do preço', 'text', ''],
                     'show_brand' => ['Exibir marca nos cards', 'checkbox', 1],
                     'hide_unavailable' => ['Ocultar produtos esgotados nas seleções automáticas da home', 'checkbox', 1],
@@ -70,6 +73,21 @@ final class Settings
                     'guide_protecao' => ['Guia: produtos de proteção', 'products', []],
                     'guide_interior' => ['Guia: produtos para interior', 'products', []],
                     'guide_pneus' => ['Guia: produtos para pneus', 'products', []],
+                ],
+            ],
+            'commerce' => [
+                'label' => 'Carrinho e checkout',
+                'fields' => [
+                    'cart_kicker' => ['Chamada do carrinho', 'text', 'SEU PRÓXIMO CUIDADO ESTÁ AQUI.'],
+                    'cart_title' => ['Título do carrinho', 'text', 'Seu carrinho.'],
+                    'cart_intro' => ['Descrição do carrinho', 'textarea', 'Confira sua seleção e prepare o próximo cuidado com seu carro.'],
+                    'checkout_kicker' => ['Chamada da finalização', 'text', 'FALTA POUCO PARA O PRÓXIMO CUIDADO.'],
+                    'checkout_title' => ['Título da finalização', 'text', 'Vamos finalizar.'],
+                    'checkout_intro' => ['Descrição da finalização', 'textarea', 'Preencha seus dados, confira a entrega e escolha como pagar.'],
+                    'show_purchase_steps' => ['Exibir etapas da compra', 'checkbox', 1],
+                    'purchase_help_title' => ['Título do atendimento na compra', 'text', 'A garagem está com você.'],
+                    'purchase_help_text' => ['Texto do atendimento na compra', 'textarea', 'Precisa de ajuda com seu pedido? Fale com a equipe AGF.'],
+                    'purchase_note' => ['Observação abaixo da compra', 'textarea', 'Frete, descontos e condições de pagamento são apresentados pelo WooCommerce antes da confirmação do pedido.'],
                 ],
             ],
             'system' => [

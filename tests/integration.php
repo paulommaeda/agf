@@ -11,6 +11,16 @@ $check(get_stylesheet() === 'agf', 'Plugin activation installs and activates AGF
 $check(!get_option('agf_theme_error'), 'Theme provisioning completes without errors');
 $check(count(AGF\Sections::all(false)) === 7, 'Approved layout seeds seven configurable sections');
 $check(count(wc_get_products(['limit' => -1])) === 0, 'Activation creates no sample products');
+$cart_id = wc_get_page_id('cart'); $checkout_id = wc_get_page_id('checkout');
+$check($cart_id > 0 && $checkout_id > 0 && get_post_type($cart_id) === 'page' && get_post_type($checkout_id) === 'page', 'Activation provisions required cart and checkout pages');
+$cart_content = get_post_field('post_content', $cart_id);
+wp_update_post(['ID' => $cart_id, 'post_content' => '[woocommerce_cart]<!-- personalized -->']);
+AGF\Commerce::provision();
+$check(wc_get_page_id('cart') === $cart_id && get_post_field('post_content', $cart_id) === '[woocommerce_cart]<!-- personalized -->', 'Provisioning preserves assigned pages and customized content');
+delete_option('woocommerce_cart_page_id');
+AGF\Commerce::provision();
+$check(wc_get_page_id('cart') === $cart_id, 'Provisioning reuses a compatible unassigned page');
+wp_update_post(['ID' => $cart_id, 'post_content' => $cart_content]);
 $check((bool) apply_filters('auto_update_plugin', false, (object) ['plugin' => 'agf/agf.php']), 'Automatic AGF updates enabled by default');
 $check(!apply_filters('auto_update_plugin', false, (object) ['plugin' => 'unrelated/unrelated.php']), 'Update policy does not alter other plugins');
 
@@ -96,6 +106,7 @@ if ($other) {
     $result = AGF\Theme_Installer::sync(false);
     $check($result === true && wp_get_theme('agf')->get('Version') === AGF_VERSION && get_stylesheet() === $other, 'Bundled theme update preserves a separately selected theme');
     $check(AGF\Settings::all() === $original_settings, 'Theme update preserves database settings');
+    $check(is_readable(get_theme_root() . '/agf/assets/css/commerce.css') && is_readable(get_theme_root() . '/agf/theme.json'), 'Theme synchronization includes commerce styles and block design tokens');
 }
 file_put_contents($style, str_replace('AGF Managed: yes', 'AGF Managed: no', $original_style)); wp_clean_themes_cache(true);
 $result = AGF\Theme_Installer::sync(false);
@@ -103,6 +114,11 @@ $check(is_wp_error($result) && $result->get_error_code() === 'agf_theme_unmanage
 file_put_contents($style, $original_style); wp_clean_themes_cache(true); AGF\Theme_Installer::sync(true);
 $hero = AGF\Sections::first('hero');
 $check($hero['title'] === 'SEU CARRO.' && $hero['accent'] === 'OUTRO NÍVEL.', 'Approved hero copy remains intact');
+$tokens_settings = AGF\Settings::all(); $tokens_settings['primary_color'] = '#123abc'; update_option('agf_settings', $tokens_settings);
+$tokens = AGF\Commerce::theme_tokens(new WP_Theme_JSON_Data(['version' => 3]));
+$palette = $tokens->get_data()['settings']['color']['palette'];
+$palette = $palette['theme'] ?? $palette;
+$check(in_array('#123abc', array_column($palette, 'color'), true), 'Block design tokens reflect the identity configured in the plugin');
 
 foreach (wc_get_products(['limit' => -1]) as $p) { $p->delete(true); }
 wp_delete_post($draft->get_id(), true);

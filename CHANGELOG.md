@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 1.1.0
+
+- Carrinho e finalização com cabeçalho, etapas, formulários, resumo e atendimento na identidade AGF.
+- Estilos para carrinho e checkout clássicos e com blocos, mantendo o conteúdo e as rotinas nativas do WooCommerce.
+- Criação e vinculação automática de páginas de carrinho e checkout ausentes, preservando páginas existentes.
+- Categorias e marcas com abertura própria, imagem da categoria e navegação por subcategorias.
+- Nova aba de configuração de textos e etapas da compra; cores dos blocos sincronizadas com o painel AGF.
+- Navegação inferior do tema removida durante a compra para não cobrir as ações móveis do WooCommerce.
+
 ## 1.0.0
 
 - Tema fiel ao conceito visual aprovado, com adaptação para desktop e celular.

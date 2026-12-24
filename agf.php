@@ -3,7 +3,7 @@
  * Plugin Name: AGF
  * Plugin URI: https://github.com/paulommaeda/agf
  * Description: Configurações, seções e vitrines da AGF Garage, integração com WooCommerce e instalação automática do tema AGF.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Author: Paulo Maeda
@@ -15,7 +15,7 @@
 
 defined('ABSPATH') || exit;
 
-define('AGF_VERSION', '1.0.0');
+define('AGF_VERSION', '1.1.0');
 define('AGF_FILE', __FILE__);
 define('AGF_PATH', plugin_dir_path(__FILE__));
 define('AGF_URL', plugin_dir_url(__FILE__));

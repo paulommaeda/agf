@@ -25,6 +25,16 @@ Campos opcionais **AGF: finalidade no card** e **AGF: volume no card** ficam no 
 
 Os favoritos ficam no navegador do visitante. A busca consulta somente produtos públicos. O carrinho usa sessão, estoque e validações do WooCommerce. Produtos variáveis levam à página do produto para escolha das opções. Pagamentos, frete, impostos, cupons e condições de Pix devem ser configurados no WooCommerce e em seus gateways; o AGF exibe os valores efetivos da loja.
 
+## Carrinho, finalização e categorias
+
+As páginas de carrinho e finalização usam o cabeçalho, tipografia, cores e rodapé da AGF. O conteúdo nativo é mantido: a apresentação funciona com shortcodes clássicos e com os blocos de Carrinho/Finalização do WooCommerce. Campos, cupons, frete, pagamento e validações continuam sob controle do WooCommerce e de suas integrações.
+
+Se uma página obrigatória estiver ausente, o AGF cria ou reaproveita uma página compatível e a associa ao WooCommerce. Páginas atribuídas e seus conteúdos não são substituídos. Uma página atribuída completamente vazia recebe o formulário nativo ao ser exibida. A mesma preparação é executada na ativação e no próximo acesso administrativo após uma atualização.
+
+Em **AGF → Configurações → Carrinho e checkout**, edite chamadas, títulos, descrições, etapas e atendimento. Em **Loja e catálogo**, controle a imagem da categoria e a navegação por subcategorias. Títulos, descrições e imagens das categorias usam os cadastros reais em **Produtos → Categorias**.
+
+A barra de navegação inferior AGF fica oculta durante a compra para não se sobrepor ao botão móvel nativo do WooCommerce.
+
 ## Tema e atualizações
 
 As configurações ficam no banco de dados, não nos arquivos do tema. O plugin usa **Plugin Update Checker 6.0**, distribuído com sua licença. Novas releases `vX.Y.Z` com o arquivo **agf.zip** são verificadas pelo WordPress. A opção do painel habilita a instalação automática quando as rotinas de atualização do WordPress estiverem disponíveis. O ambiente precisa alcançar o GitHub e executar WP-Cron, ou um cron equivalente.

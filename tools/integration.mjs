@@ -71,6 +71,47 @@ try {
     }
     report.checks.push('Native product search uses the AGF catalog layout', 'Product, catalog, cart, checkout and account requests render without PHP errors');
     report.passed += 2;
+    async function brandedPage(url, marker, useCartSession = false) {
+        let res;
+        for (let redirects = 0; redirects < 4; redirects++) {
+            res = await app.playground.request({ url, headers: useCartSession ? {cookie: [...cookies].map(([k,v])=>k+'='+v).join('; ')} : {} });
+            if (![301,302,303,307,308].includes(res.httpStatusCode) || !res.headers.location?.[0]) break;
+            const target = new URL(res.headers.location[0], app.serverUrl);
+            if (target.origin !== new URL(app.serverUrl).origin) throw new Error('Unexpected external redirect during page tests');
+            url = target.pathname + target.search;
+        }
+        const body = new TextDecoder().decode(res.bytes);
+        if (res.httpStatusCode !== 200 || /Fatal error|Warning:|Parse error/.test(body) || !body.includes(marker) || !body.includes('agf-commerce-css')) throw new Error('Branded page failed: '+url+' expected '+marker+' status '+res.httpStatusCode);
+        return body;
+    }
+    await php(`require '/wordpress/wp-load.php';wp_update_post(['ID'=>${pages.cart},'post_content'=>'[woocommerce_cart]']);wp_update_post(['ID'=>${pages.checkout},'post_content'=>'[woocommerce_checkout]']);`);
+    await brandedPage('/?page_id='+pages.cart, 'agf-commerce-cart');
+    const again = await ajax({action:'agf_add_combo',goal:'lavagem'});
+    if (!again.success) throw new Error('Could not populate cart for page tests');
+    const classicCart = await brandedPage('/?page_id='+pages.cart, 'woocommerce-cart-form', true);
+    if (!classicCart.includes('agf-purchase-steps') || classicCart.includes('class="mobile-bottom"')) throw new Error('Cart purchase navigation does not match the branded flow');
+    const classicCheckout = await brandedPage('/?page_id='+pages.checkout, 'woocommerce-checkout', true);
+    if (!classicCheckout.includes('agf-commerce-checkout') || !classicCheckout.includes('name="billing_first_name"') || !classicCheckout.includes('woocommerce-process-checkout-nonce')) throw new Error('Native checkout fields or nonce missing');
+    report.checks.push('Empty and populated classic cart render with AGF identity', 'Populated checkout preserves native billing fields and checkout nonce', 'Purchase progress is present and mobile navigation cannot obscure checkout actions');
+    report.passed += 3;
+    await php(`require '/wordpress/wp-load.php';wp_update_post(['ID'=>${pages.cart},'post_content'=>(new ReflectionMethod('WC_Install','get_cart_block_content'))->invoke(null)]);wp_update_post(['ID'=>${pages.checkout},'post_content'=>(new ReflectionMethod('WC_Install','get_checkout_block_content'))->invoke(null)]);`);
+    await brandedPage('/?page_id='+pages.cart, 'wp-block-woocommerce-cart', true);
+    await brandedPage('/?page_id='+pages.checkout, 'wp-block-woocommerce-checkout', true);
+    const blockState = JSON.parse(await php(`require '/wordpress/wp-load.php';$s=AGF\\Settings::all();$s['cart_title']='Carrinho personalizado';update_option('agf_settings',$s);AGF\\Commerce::provision();echo json_encode([has_block('woocommerce/cart',get_post(${pages.cart})),has_block('woocommerce/checkout',get_post(${pages.checkout}))]);`));
+    if (!blockState.every(Boolean)) throw new Error('Existing WooCommerce blocks were replaced');
+    const personalized = await brandedPage('/?page_id='+pages.cart, 'Carrinho personalizado', true);
+    if (!personalized.includes('agf-flow-heading')) throw new Error('Purchase title is not configurable');
+    report.checks.push('Cart and checkout blocks remain in assigned page content with AGF wrapper', 'Page provisioning preserves existing WooCommerce blocks', 'Purchase headings use the settings saved in the plugin');
+    report.passed += 3;
+    const category = JSON.parse(await php(`require '/wordpress/wp-load.php';$term=get_term_by('slug','lavagem','product_cat');wp_update_term($term->term_id,'product_cat',['description'=>'Descrição da categoria de teste']);$child=wp_insert_term('Shampoos AGF','product_cat',['slug'=>'shampoos-agf','parent'=>$term->term_id]);wp_set_object_terms(${fixture.id},[(int)$term->term_id],'product_cat');$s=AGF\\Settings::all();$s['show_subcategories']=1;update_option('agf_settings',$s);echo json_encode(['parent'=>$term->slug,'child'=>is_wp_error($child)?0:$child['term_id']]);`));
+    const archive = await brandedPage('/?product_cat='+category.parent, 'agf-category-heading');
+    if (!archive.includes('agf-subcategories') || !archive.includes('Shampoos AGF') || !archive.includes('AGF AJAX') || !archive.includes('agf-shop-filters') || !archive.includes('Descrição da categoria de teste')) throw new Error('Category content, subcategories, filters or actual products missing');
+    await brandedPage('/?product_cat=shampoos-agf', 'agf-category-heading');
+    await php(`require '/wordpress/wp-load.php';$s=AGF\\Settings::all();$s['show_subcategories']=0;update_option('agf_settings',$s);`);
+    const noChildren = await brandedPage('/?product_cat='+category.parent, 'agf-category-heading');
+    if (noChildren.includes('class="agf-subcategories"')) throw new Error('Subcategory visibility preference was ignored');
+    report.checks.push('Category archives show AGF header, native description, actual products, filters and subcategory navigation', 'Empty category archives retain the AGF identity', 'Subcategory visibility follows plugin settings');
+    report.passed += 3;
     console.log(JSON.stringify(report, null, 2));
     if (report.passed < 25) throw new Error('Integration checks did not complete');
 } finally {

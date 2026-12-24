@@ -16,6 +16,7 @@ final class Plugin
         Frontend::boot();
         Cart::boot();
         Products::boot();
+        Commerce::boot();
         Updates::boot();
     }
 
@@ -27,6 +28,7 @@ final class Plugin
             add_option('agf_settings', Settings::defaults(), '', false);
         }
         Sections::seed();
+        Commerce::provision();
         $first = !get_option('agf_provisioned', false);
         $result = Theme_Installer::sync($first);
         if (is_wp_error($result)) {

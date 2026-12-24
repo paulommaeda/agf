@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.6/theme.json",
+  "version": 3,
+  "settings": {
+    "typography": {"fontFamilies": [
+      {"name": "AGF · Manrope", "slug": "agf-body", "fontFamily": "Manrope, Arial, sans-serif"},
+      {"name": "AGF · Barlow Condensed", "slug": "agf-display", "fontFamily": "Barlow Condensed, Arial Narrow, sans-serif"}
+    ]},
+    "color": {"palette": [
+      {"name": "AGF · Azul", "slug": "agf-blue", "color": "#007cf6"},
+      {"name": "AGF · Grafite", "slug": "agf-dark", "color": "#090d14"},
+      {"name": "AGF · Texto", "slug": "agf-ink", "color": "#0a0e15"},
+      {"name": "AGF · Fundo", "slug": "agf-light", "color": "#f5f7fa"},
+      {"name": "AGF · Branco", "slug": "agf-white", "color": "#ffffff"}
+    ]}
+  },
+  "styles": {
+    "blocks": {
+      "woocommerce/cart": {"color": {"text": "var:preset|color|agf-ink"}, "typography": {"fontFamily": "var:preset|font-family|agf-body", "fontSize": "1rem", "lineHeight": "1.6"}},
+      "woocommerce/checkout": {"color": {"text": "var:preset|color|agf-ink"}, "typography": {"fontFamily": "var:preset|font-family|agf-body", "fontSize": "1rem", "lineHeight": "1.6"}}
+    }
+  }
+}

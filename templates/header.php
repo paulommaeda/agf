@@ -10,7 +10,7 @@
         </form>
         <?php if (\AGF\Settings::whatsapp_url()) : ?><a class="header-support" href="<?php echo esc_url(\AGF\Settings::whatsapp_url()); ?>" target="_blank" rel="noopener"><?php echo \AGF\Frontend::icon('chat'); ?><span><?php echo esc_html(\AGF\Settings::get('support_kicker')); ?><strong><?php echo esc_html(\AGF\Settings::get('support_label')); ?></strong></span></a><?php endif; ?>
         <?php if (\AGF\Settings::get('show_favorites')) : ?><a class="icon-button favorite-button" aria-label="Ver favoritos" data-favorites href="<?php echo esc_url(add_query_arg('agf_favorites', '', \AGF\Products::shop_url())); ?>"><?php echo \AGF\Frontend::icon('heart'); ?></a><?php endif; ?>
-        <?php if (\AGF\Products::available()) : ?><a class="icon-button cart-button" aria-label="Abrir carrinho" data-open-cart href="<?php echo esc_url(wc_get_cart_url()); ?>"><?php echo \AGF\Frontend::icon('bag'); ?><span class="cart-count agf-cart-count"><?php echo esc_html(\AGF\Cart::count()); ?></span></a><?php endif; ?>
+        <?php if (\AGF\Products::available()) : ?><a class="icon-button cart-button" aria-label="Abrir carrinho" <?php if (!\AGF\Commerce::kind()) : ?>data-open-cart <?php endif; ?>href="<?php echo esc_url(wc_get_cart_url()); ?>"><?php echo \AGF\Frontend::icon('bag'); ?><span class="cart-count agf-cart-count"><?php echo esc_html(\AGF\Cart::count()); ?></span></a><?php endif; ?>
     </div>
     <nav class="desktop-nav wrap" aria-label="Navegação principal"><?php \AGF\Frontend::navigation(); ?></nav>
 </header>

@@ -22,9 +22,12 @@ add_action('after_setup_theme', static function () {
 });
 
 add_action('wp_enqueue_scripts', static function () {
-    $version = wp_get_theme('agf')->get('Version') ?: '1.0.0';
+    $version = wp_get_theme('agf')->get('Version') ?: '1.1.0';
     wp_enqueue_style('agf-layout', get_template_directory_uri() . '/assets/css/approved.css', [], $version);
     wp_enqueue_style('agf-woocommerce', get_template_directory_uri() . '/assets/css/woocommerce.css', ['agf-layout'], $version);
+    if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout()) || (function_exists('is_product_taxonomy') && is_product_taxonomy())) {
+        wp_enqueue_style('agf-commerce', get_template_directory_uri() . '/assets/css/commerce.css', ['agf-woocommerce'], $version);
+    }
     if (is_singular() && comments_open() && get_option('thread_comments')) { wp_enqueue_script('comment-reply'); }
 }, 20);
 
